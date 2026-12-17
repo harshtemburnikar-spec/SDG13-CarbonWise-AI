@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarbonWise AI — UN SDG 13 Climate Action Assistant</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+        :root {
+            --bg-base: #0b0f19;
+            --surface: rgba(17, 24, 39, 0.72);
+            --card-bg: rgba(255, 255, 255, 0.04);
+            --card-border: rgba(255, 255, 255, 0.10);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --accent-1: #06b6d4; /* Electric Cyan */
+            --accent-2: #8b5cf6; /* Soft Violet */
+            --accent-grad: linear-gradient(135deg, #06b6d4 0%, #6366f1 55%, #8b5cf6 100%);
+            --glow: 0 24px 60px rgba(0, 0, 0, 0.45);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-base);
+            background-image:
+                radial-gradient(circle at 12% 18%, rgba(6, 182, 212, 0.22) 0%, transparent 40%),
+                radial-gradient(circle at 88% 15%, rgba(139, 92, 246, 0.24) 0%, transparent 42%),
+                radial-gradient(circle at 50% 92%, rgba(99, 102, 241, 0.18) 0%, transparent 45%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            margin: 0;
+            padding: 36px 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            background: var(--surface);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 26px;
+            box-shadow: var(--glow);
+            overflow: hidden;
+        }
+
+        /* Hero Header */
+        header {
+            background: linear-gradient(125deg, rgba(6, 182, 212, 0.16) 0%, rgba(99, 102, 241, 0.18) 50%, rgba(139, 92, 246, 0.16) 100%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 32px 36px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-size: 1.95rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            background: linear-gradient(90deg, #ffffff 0%, #a5f3fc 50%, #ddd6fe 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand p {
+            margin: 6px 0 0 0;
+            font-size: 0.94rem;
+            color: var(--text-muted);
+        }
+
+        .sdg-badge {
+            background: rgba(6, 182, 212, 0.14);
+            border: 1px solid rgba(6, 182, 212, 0.42);
+            color: #67e8f9;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 0.84rem;
+            letter-spacing: 0.03em;
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.15);
+        }
+
+        .content {
+            padding: 32px 36px 36px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 24px;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(139, 92, 246, 0.35);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+        }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0 0 18px 0;
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .step-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 9px;
+            background: var(--accent-grad);
+            color: #ffffff;
+            font-size: 0.84rem;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.78rem;
+            color: #94a3b8;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px 14px;
+            margin-bottom: 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background-color: rgba(15, 23, 42, 0.85);
+            color: #f8fafc;
+            font-family: inherit;
+            font-size: 0.94rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        select:focus, input:focus {
+            border-color: var(--accent-1);
+            box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.18);
+        }
+
+        button {
+            width: 100%;
+            padding: 13px 16px;
+            border-radius: 12px;
+            border: none;
+            background: var(--accent-grad);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.32);
+            transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 26px rgba(6, 182, 212, 0.38);
+            opacity: 0.96;
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .output-box {
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-left: 4px solid var(--accent-1);
+            border-radius: 14px;
+            padding: 18px 20px;
+            min-height: 92px;
+            font-size: 0.94rem;
+            line-height: 1.6;
+            color: #e2e8f0;
+        }
+
+        .placeholder-text {
+            color: #94a3b8;
+            font-style: italic;
+        }
+
+        .quick-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .chip {
+            background: rgba(255, 255, 255, 0.06);
+            color: #cbd5e1;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 999px;
+            padding: 5px 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .chip:hover {
+            background: rgba(6, 182, 212, 0.2);
+            border-color: rgba(6, 182, 212, 0.5);
+            color: #ffffff;
+        }
+
+        .metrics-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 14px;
+        }
+
+        .metric-stat {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 12px 18px;
+            min-width: 170px;
+        }
+
+        .metric-stat span {
+            display: block;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #94a3b8;
+            font-weight: 600;
+        }
+
+        .metric-stat strong {
+            font-size: 1.32rem;
+            color: #67e8f9;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            background: rgba(16, 185, 129, 0.18);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            color: #6ee7b7;
+        }
+
+        .tag.mod {
+            background: rgba(245, 158, 11, 0.18);
+            border-color: rgba(245, 158, 11, 0.4);
+            color: #fcd34d;
+        }
+
+        .tag.high {
+            background: rgba(239, 68, 68, 0.18);
+            border-color: rgba(239, 68, 68, 0.4);
+            color: #fca5a5;
+        }
+
+        .meter-track {
+            width: 100%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 999px;
+            overflow: hidden;
+            margin: 8px 0 18px;
+        }
+
+        .meter-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.5s ease;
+        }
+
+        .tips-list {
+            margin: 8px 0 0 0;
+            padding-left: 18px;
+        }
+
+        .tips-list li {
+            margin-bottom: 6px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 16px 24px 22px;
+            font-size: 0.82rem;
+            color: #64748b;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            background: rgba(11, 15, 25, 0.4);
+        }
+
+        @media (max-width: 720px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            header, .content {
+                padding: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div class="brand">
+            <h1>✦ CarbonWise AI</h1>
+            <p>Personal Carbon Footprint Estimator & Eco-Habit Assistant</p>
+        </div>
+        <div class="sdg-badge">UN SDG 13 • Climate Action</div>
+    </header>
+
+    <div class="content">
+        <div class="grid">
+            <!-- Card 1 -->
+            <div class="card">
+                <h2 class="card-title"><span class="step-num">1</span> Daily Emissions Estimator</h2>
+
+                <label for="commute">Daily Commute Mode</label>
+                <select id="commute">
+                    <option value="car">Solo Petrol/Diesel Car (~15 km)</option>
+                    <option value="bike">Two-Wheeler / Scooter (~15 km)</option>
+                    <option value="public">Public Train / Bus</option>
+                    <option value="walk">Walking / Cycling / WFH</option>
+                </select>
+
+                <label for="electricity">Daily Home Electricity Use</label>
+                <select id="electricity">
+                    <option value="high">High (Frequent AC / Heavy Appliances)</option>
+                    <option value="medium">Moderate (Fans, Lights, Wi-Fi, TV)</option>
+                    <option value="low">Low (Solar / Energy-Saving Habits)</option>
+                </select>
+
+                <label for="plastic">Single-Use Plastic Habit</label>
+                <select id="plastic">
+                    <option value="often">Frequent (Bottles, Bags, Takeaway)</option>
+                    <option value="sometimes">Occasional</option>
+                    <option value="rare">Rare (Reusable Bottle & Cloth Bag)</option>
+                </select>
+
+                <button onclick="calculateFootprint()">Analyze Footprint & Get AI Plan</button>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="card">
+                <h2 class="card-title"><span class="step-num">2</span> Smart Eco-Swap Finder</h2>
+
+                <label for="habitInput">High-Waste Habit or Item</label>
+                <input type="text" id="habitInput" placeholder="e.g., Plastic bottle, AC, car, fast fashion...">
+
+                <div class="quick-chips">
+                    <span class="chip" onclick="quickSwap('Plastic bottle')">Plastic bottle</span>
+                    <span class="chip" onclick="quickSwap('AC')">AC</span>
+                    <span class="chip" onclick="quickSwap('Car')">Car</span>
+                    <span class="chip" onclick="quickSwap('Fast fashion')">Fast fashion</span>
+                </div>
+
+                <button onclick="suggestEcoSwap()">Find Low-Carbon Alternative</button>
+
+                <div id="swapOutput" class="output-box" style="margin-top: 18px;">
+                    <span class="placeholder-text">Enter a daily item or tap a quick suggestion above to see its environmental impact and AI-recommended eco-friendly swap.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Output Card -->
+        <div class="card">
+            <h2 class="card-title"><span class="step-num">3</span> AI Personalized Climate Action Report</h2>
+            <div id="planOutput" class="output-box">
+                <span class="placeholder-text">Select your daily habits and click <strong>"Analyze Footprint & Get AI Plan"</strong> to calculate your estimated daily CO₂ output and action steps.</span>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        Built for UN SDG 13 (Climate Action) • Prototype for Educational & Sustainability Awareness
+    </footer>
+</div>
+
+<script>
+    function quickSwap(value) {
+        document.getElementById('habitInput').value = value;
+        suggestEcoSwap();
+    }
+
+    function calculateFootprint() {
+        const commute = document.getElementById('commute').value;
+        const electricity = document.getElementById('electricity').value;
+        const plastic = document.getElementById('plastic').value;
+        const output = document.getElementById('planOutput');
+
+        let co2 = 0;
+        let tips = [];
+
+        if (commute === 'car') {
+            co2 += 3.2;
+            tips.push("Switch to carpooling or public transit twice a week to lower commute emissions by roughly 40%.");
+        } else if (commute === 'bike') {
+            co2 += 1.4;
+            tips.push("Maintain proper tire pressure and consider an EV two-wheeler for your next upgrade.");
+        } else if (commute === 'public') {
+            co2 += 0.6;
+            tips.push("Great choice using public transit — it generates far fewer emissions per passenger than solo driving.");
+        } else {
+            co2 += 0.0;
+            tips.push("Zero-emission commuting keeps your daily transport footprint at 0 kg CO₂e.");
+        }
+
+        if (electricity === 'high') {
+            co2 += 4.5;
+            tips.push("Set your AC to 24–26°C and turn off standby plugs to reduce cooling and idle power use.");
+        } else if (electricity === 'medium') {
+            co2 += 2.2;
+            tips.push("Use LED bulbs and natural daytime lighting to stay in the low-impact zone.");
+        } else {
+            co2 += 0.8;
+            tips.push("Strong energy efficiency — your household electricity habits are well below typical urban averages.");
+        }
+
+        if (plastic === 'often') {
+            co2 += 0.9;
+            tips.push("Carry a reusable steel bottle and cloth tote bag to cut down on single-use waste.");
+        } else if (plastic === 'sometimes') {
+            co2 += 0.4;
+            tips.push("Keep a foldable bag in your backpack to avoid occasional plastic carry bags.");
+        } else {
+            co2 += 0.1;
+            tips.push("Low plastic usage meaningfully reduces landfill waste and marine pollution.");
+        }
+
+        const totalCO2 = co2.toFixed(1);
+        const annualTons = ((co2 * 365) / 1000).toFixed(2);
+        const fillPercent = Math.min(100, Math.round((co2 / 8.6) * 100));
+
+        let badgeClass = "tag";
+        let level = "Eco-Friendly Champion";
+        let barColor = "linear-gradient(90deg, #10b981, #06b6d4)";
+
+        if (co2 > 5) {
+            badgeClass = "tag high";
+            level = "Above Average Impact";
+            barColor = "linear-gradient(90deg, #f97316, #ef4444)";
+        } else if (co2 > 2.5) {
+            badgeClass = "tag mod";
+            level = "Moderate Impact";
+            barColor = "linear-gradient(90deg, #eab308, #f97316)";
+        }
+
+        output.innerHTML = `
+            <div class="metrics-row">
+                <div class="metric-stat">
+                    <span>Estimated Daily</span>
+                    <strong>${totalCO2} kg CO₂e</strong>
+                </div>
+                <div class="metric-stat">
+                    <span>Projected Annual</span>
+                    <strong>~${annualTons} tonnes/yr</strong>
+                </div>
+                <span class="${badgeClass}">${level}</span>
+            </div>
+            <div class="meter-track">
+                <div class="meter-fill" style="width: ${fillPercent}%; background: ${barColor};"></div>
+            </div>
+            <strong>AI Reduction Action Plan:</strong>
+            <ul class="tips-list">
+                ${tips.map(t => `<li>${t}</li>`).join('')}
+            </ul>
+        `;
+    }
+
+    function suggestEcoSwap() {
+        const input = document.getElementById('habitInput').value.toLowerCase().trim();
+        const swapOutput = document.getElementById('swapOutput');
+
+        if (!input) {
+            swapOutput.innerHTML = "<span class='placeholder-text'>Please enter a habit or item first.</span>";
+            return;
+        }
+
+        if (input.includes("plastic") || input.includes("bottle")) {
+            swapOutput.innerHTML = "<strong>⚠️ High Waste Alert:</strong> Single-use plastic bottles take roughly 450 years to break down.<br><strong>✦ AI Swap:</strong> Switch to a <em>stainless steel or glass refillable bottle</em> to avoid 150+ disposable bottles a year.";
+        } else if (input.includes("ac") || input.includes("air condition")) {
+            swapOutput.innerHTML = "<strong>⚡ High Energy Alert:</strong> Cooling at 18°C uses significantly more electricity than moderate settings.<br><strong>✦ AI Swap:</strong> Set AC to <em>24–26°C paired with a ceiling fan</em> to cut cooling power usage.";
+        } else if (input.includes("car") || input.includes("petrol") || input.includes("diesel")) {
+            swapOutput.innerHTML = "<strong>🚗 High Emission Alert:</strong> Solo fuel cars release about 2.3 kg CO₂ per liter burned.<br><strong>✦ AI Swap:</strong> Try <em>metro/train transit, carpooling, or cycling</em> for shorter daily trips.";
+        } else if (input.includes("fashion") || input.includes("clothes") || input.includes("paper")) {
+            swapOutput.innerHTML = "<strong>💧 Resource Impact Alert:</strong> Fast production consumes large amounts of water and energy.<br><strong>✦ AI Swap:</strong> Choose <em>durable clothing, digital receipts, or recycled paper</em> whenever practical.";
+        } else {
+            swapOutput.innerHTML = "<strong>🔎 AI Analysis for '" + input + "':</strong> Look for reusable, repairable, or energy-rated alternatives. Reducing consumption frequency is usually the fastest way to lower emissions.";
+        }
+    }
+</script>
+</body>
+</html>
